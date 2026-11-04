@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEN Z Trách nhiệm với gia đình</title>
+  <style>
+    :root {
+      /* Màu chủ đạo lấy theo chuẩn Logo Trường Quốc tế Á Châu (Asian School) */
+      --primary: #0465b2;
+      --primary-dark: #03487f;
+      --primary-light: #2989d8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --bg: #091322;
+      --card-bg: rgba(18, 30, 49, 0.92);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --cyan: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #064073 0%, #091322 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: rgba(9, 19, 34, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(4, 101, 178, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .title-group p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Status, Controls & Top-right Logo */
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .school-logo {
+      height: 48px;
+      width: auto;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 2px 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      object-fit: contain;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-pill.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    .status-pill.offline .pulse-dot {
+      background: #ef4444;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .mode-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(4, 101, 178, 0.6);
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    /* Thanh Điều Phối Dành Riêng Cho Giáo Viên (Khóa / Mở Từng Hoạt Động) */
+    .teacher-control-bar {
+      background: rgba(4, 101, 178, 0.25);
+      border-bottom: 1px solid rgba(4, 101, 178, 0.4);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .lock-buttons-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-lock {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--card-border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .btn-lock.is-locked {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .btn-lock.is-unlocked {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border-color: #10b981;
+    }
+
+    .btn-sync-all {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
+    }
+
+    /* Thông báo khi hoạt động bị khóa */
+    .locked-overlay-notice {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fca5a5;
+      font-weight: 600;
+      animation: fadeIn 0.3s;
+    }
+
+    /* Nav Tabs */
+    nav {
+      display: flex;
+      background: rgba(18, 30, 49, 0.98);
+      border-bottom: 1px solid var(--card-border);
+      overflow-x: auto;
+      padding: 6px 16px;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 4px 12px rgba(4, 101, 178, 0.4);
+    }
+
+    .tab-lock-icon {
+      font-size: 0.8rem;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card System */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(4, 101, 178, 0.25);
+      color: #38bdf8;
+      border: 1px solid rgba(4, 101, 178, 0.5);
+    }
+
+    /* Role Banner with Class Selector */
+    .role-banner {
+      background: rgba(4, 101, 178, 0.18);
+      border: 1px solid rgba(4, 101, 178, 0.35);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .class-selector-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .class-select {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* TAB 1: KHỞI ĐỘNG */
+    .poll-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .poll-opt {
+      background: #18263e;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s;
+      user-select: none;
+    }
+
+    .poll-opt:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .poll-opt.selected {
+      border-color: var(--primary-light);
+      background: rgba(4, 101, 178, 0.28);
+      box-shadow: 0 0 16px rgba(4, 101, 178, 0.4);
+    }
+
+    .poll-opt.disabled-btn {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .opt-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .poll-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      top: 0;
+      background: rgba(4, 101, 178, 0.45);
+      z-index: 1;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .poll-stat {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .voted-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: var(--success);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+
+    /* Word Cloud Box */
+    .word-cloud-area {
+      background: #091322;
+      border-radius: 14px;
+      padding: 24px;
+      min-height: 240px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border: 1px dashed #334155;
+      margin: 16px 0;
+      position: relative;
+    }
+
+    .cloud-word {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #18263e;
+      transition: all 0.3s;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cloud-count {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      position: relative;
+    }
+
+    .text-input {
+      flex: 1;
+      background: #18263e;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 10px rgba(4, 101, 178, 0.4);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      box-shadow: 0 4px 16px rgba(4, 101, 178, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* TAB 2: QUẢN GIA GEN Z */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .budget-grid { grid-template-columns: 1fr; }
+    }
+
+    .budget-card {
+      background: #18263e;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .stat-box {
+      background: #0d1a2d;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .val-danger { color: var(--danger); }
+    .val-success { color: var(--success); }
+    .val-warning { color: var(--warning); }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Bảng điểm 4 Lớp: 12/12, 12/13, 12/14, 12/15 */
+    .zone-scores {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .zone-scores { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .zone-box {
+      background: #18263e;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      border-top: 5px solid var(--primary);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .zone-box.class-12-12 { border-color: #ef4444; }
+    .zone-box.class-12-13 { border-color: #10b981; }
+    .zone-box.class-12-14 { border-color: #f59e0b; }
+    .zone-box.class-12-15 { border-color: #0465b2; }
+
+    .score-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .score-val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin: 8px 0;
+      color: #fff;
+    }
+
+    .score-controls {
+      display: none; /* Chỉ hiện ở chế độ giáo viên */
+      gap: 6px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .score-btn {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .score-btn.add { background: #10b981; color: white; }
+    .score-btn.sub { background: #ef4444; color: white; }
+
+    /* Custom Expense Input Box (Mục Khác...) */
+    .custom-expense-box {
+      background: rgba(4, 101, 178, 0.15);
+      border: 1px dashed var(--primary-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    /* TAB 3: KỊCH TƯƠNG TÁC */
+    .drama-banner {
+      background: linear-gradient(135deg, #2b1c11 0%, #151e2e 100%);
+      border: 1px solid #78350f;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .live-stream-box {
+      background: #091322;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+    }
+
+    .chat-bubble {
+      background: #18263e;
+      border-left: 3px solid var(--primary-light);
+      padding: 10px 14px;
+      border-radius: 8px;
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(-15px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .chat-user {
+      font-size: 0.75rem;
+      color: var(--primary-light);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* TAB 4: PADLET WALL */
+    .padlet-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .padlet-note {
+      padding: 18px;
+      border-radius: 14px;
+      color: #1e293b;
+      font-weight: 500;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: popNote 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popNote {
+      from { transform: scale(0.8) rotate(-2deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .note-yellow { background: #fef08a; }
+    .note-pink { background: #fbcfe8; }
+    .note-mint { background: #a7f3d0; }
+    .note-blue { background: #bae6fd; }
+
+    .note-author {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 12px;
+      text-align: right;
+      color: #475569;
+    }
+
+    /* TAB 5: ĐÁNH GIÁ (Mặc định không chọn sẵn) */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #18263e;
+      padding: 14px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid var(--card-border);
+    }
+
+    .check-item:hover {
+      background: #233454;
+      border-color: var(--primary-light);
+    }
+
+    .custom-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .check-item.checked .custom-check {
+      background: var(--primary);
+    }
+
+    .check-item.checked .custom-check::after {
+      content: '✓';
+      color: white;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--card-border);
+      background: #091322;
+    }
+  </style>
+
+  <!-- Nạp thư viện MQTT Client -->
+  <script src="mqtt.min.js"></script>
+  <script>
+    if (typeof mqtt === 'undefined') {
+      document.write('<script src="https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js"><\/script>');
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo-badge">GEN Z</div>
+      <div class="title-group">
+        <h1>CHỦ ĐỀ 4: TRÁCH NHIỆM VỚI GIA ĐÌNH</h1>
+        <p style="text-align: right;">The Asian International School</p>
+      </div>
+    </div>
+    
+    <!-- Controls & Logo ở góc trên bên phải -->
+    <div class="controls-group">
+      <div class="status-pill" id="netStatus">
+        <div class="pulse-dot"></div>
+        <span id="netStatusText">Đang kết nối...</span>
+      </div>
+      <button class="mode-btn" id="btnProjectorMode" onclick="setRole('teacher')">🖥️ Chế độ Máy chiếu</button>
+      <button class="mode-btn active" id="btnTabletMode" onclick="setRole('student')">📱 Chế độ Tablet (HS)</button>
+      <button class="btn-reset" id="btnTeacherReset" onclick="resetAllData()" style="display: none;" title="Xóa toàn bộ điểm số, phiếu và từ khóa về 0">🔄 Đặt lại từ đầu (0 điểm/phiếu)</button>
+      
+      <!-- Logo trường ở góc trên bên phải -->
+      <img src="logo.jpg" alt="Asian School Logo" class="school-logo" title="The Asian International School">
+    </div>
+  </header>
+
+  <!-- THANH ĐIỀU PHỐI DÀNH CHO GIÁO VIÊN: KHÓA / MỞ TỪNG HOẠT ĐỘNG -->
+  <div class="teacher-control-bar" id="teacherControlBar" style="display: none;">
+    <div class="lock-buttons-group">
+      <span style="font-weight: 700; color: #38bdf8;">🔒 Khóa/Mở cổng tương tác:</span>
+      <button class="btn-lock is-unlocked" id="btnLock0" onclick="teacherToggleLock(0)">HĐ1: Khởi động <span>🔓 Mở</span></button>
+      <button class="btn-lock is-unlocked" id="btnLock1" onclick="teacherToggleLock(1)">HĐ2: Quản gia <span>🔓 Mở</span></button>
+      <button class="btn-lock is-unlocked" id="btnLock2" onclick="teacherToggleLock(2)">HĐ3: Kịch tương tác <span>🔓 Mở</span></button>
+      <button class="btn-lock is-unlocked" id="btnLock3" onclick="teacherToggleLock(3)">HĐ4: Bức tường số <span>🔓 Mở</span></button>
+      <button class="btn-lock is-unlocked" id="btnLock4" onclick="teacherToggleLock(4)">HĐ5: Đánh giá <span>🔓 Mở</span></button>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button class="btn-lock" onclick="teacherSetAllLocks(false)">🔓 Mở tất cả</button>
+      <button class="btn-lock" onclick="teacherSetAllLocks(true)">🔒 Khóa tất cả</button>
+      <button class="btn-sync-all" onclick="teacherSyncCurrentTabToStudents()">📢 Chuyển cả hội trường sang Tab này</button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs: Học sinh có thể chuyển tab xem nội dung -->
+  <nav id="navTabs">
+    <button class="tab-btn active" id="navBtn0" onclick="switchTab(0)">
+      <span>1. Khởi Động: Bắt Sóng</span>
+      <span class="tab-lock-icon" id="tIcon0"></span>
+    </button>
+    <button class="tab-btn" id="navBtn1" onclick="switchTab(1)">
+      <span>2. Đấu Trường Quản Gia</span>
+      <span class="tab-lock-icon" id="tIcon1"></span>
+    </button>
+    <button class="tab-btn" id="navBtn2" onclick="switchTab(2)">
+      <span>3. Kịch Tương Tác</span>
+      <span class="tab-lock-icon" id="tIcon2"></span>
+    </button>
+    <button class="tab-btn" id="navBtn3" onclick="switchTab(3)">
+      <span>4. Bức Tường Lời Chưa Nói</span>
+      <span class="tab-lock-icon" id="tIcon3"></span>
+    </button>
+    <button class="tab-btn" id="navBtn4" onclick="switchTab(4)">
+      <span>5. Đánh Giá & Cẩm Nang</span>
+      <span class="tab-lock-icon" id="tIcon4"></span>
+    </button>
+  </nav>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- Role Info Banner with Class Selector -->
+    <div class="role-banner" id="roleBanner">
+      <div id="roleBannerText">
+        📱 <strong>Giao diện Học sinh (Tablet):</strong> Hãy chọn lớp của bạn và tham gia các hoạt động!
+      </div>
+      
+      <!-- HỘP CHỌN LỚP ĐỂ TÍNH ĐIỂM TỰ ĐỘNG CHÍNH XÁC -->
+      <div class="class-selector-box" id="classSelectorBox">
+        <span style="font-size: 0.85rem; font-weight: 700; color: #cbd5e1;">🏷️ Lớp của bạn:</span>
+        <select class="class-select" id="userClassSelect" onchange="onUserClassChange()">
+          <option value="12/12">Lớp 12/12</option>
+          <option value="12/13">Lớp 12/13</option>
+          <option value="12/14">Lớp 12/14</option>
+          <option value="12/15">Lớp 12/15</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 1: KHỞI ĐỘNG -->
+    <div class="tab-content active" id="tab0">
+      <!-- Thông báo khi bị GV khóa -->
+      <div class="locked-overlay-notice" id="lockNotice0" style="display: none;">
+        <span>🔒</span>
+        <span>Hoạt động này đang tạm khóa bình chọn. Thầy/Cô sẽ mở khóa khi cả lớp bắt đầu phần này!</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ BẮT SÓNG GIA ĐÌNH: CHIẾC ĐỒNG HỒ BÁO THỨC CHẠY BẰNG CƠM</span>
+          <span class="badge" id="poll1TotalBadge">Tổng số: 0 phiếu bầu</span>
+        </div>
+        <p style="color: var(--text-muted);">Sáng nay, ai hoặc điều gì là động lực đánh thức bạn dậy đi học?</p>
+        
+        <div class="poll-grid">
+          <div class="poll-opt" id="popt0" onclick="studentVote(0)">
+            <div class="poll-bar" id="pbar0" style="width: 0%;"></div>
+            <div class="opt-title">A. Bố mẹ gõ cửa / gọi 5 lần 7 lượt <span id="vtag0"></span></div>
+            <div class="poll-stat"><span>Phụ huynh báo thức</span><span id="pval0">0 phiếu (0%)</span></div>
+          </div>
+          <div class="poll-opt" id="popt1" onclick="studentVote(1)">
+            <div class="poll-bar" id="pbar1" style="width: 0%;"></div>
+            <div class="opt-title">B. Tự giác bật dậy như một vị thần <span id="vtag1"></span></div>
+            <div class="poll-stat"><span>Tự chủ 100%</span><span id="pval1">0 phiếu (0%)</span></div>
+          </div>
+          <div class="poll-opt" id="popt2" onclick="studentVote(2)">
+            <div class="poll-bar" id="pbar2" style="width: 0%;"></div>
+            <div class="opt-title">C. Báo thức reo đến lần thứ 10 <span id="vtag2"></span></div>
+            <div class="poll-stat"><span>Cố thêm 5 phút</span><span id="pval2">0 phiếu (0%)</span></div>
+          </div>
+          <div class="poll-opt" id="popt3" onclick="studentVote(3)">
+            <div class="poll-bar" id="pbar3" style="width: 0%;"></div>
+            <div class="opt-title">D. Vào hội trường mắt vẫn lim dim <span id="vtag3"></span></div>
+            <div class="poll-stat"><span>Cần nạp pin</span><span id="pval3">0 phiếu (0%)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>☁️ WORD CLOUD: BỐ MẸ NÓI GÌ VỀ BẠN KHI Ở NHÀ?</span>
+          <span class="badge" id="wordTotalBadge">Đã nhận: 0 ý kiến</span>
+        </div>
+        <p style="color: var(--text-muted);">Nhập 1 từ miêu tả đúng nhất thói quen hay tính cách của bạn trong mắt phụ huynh:</p>
+        
+        <div class="input-row" style="margin-top: 12px;">
+          <input type="text" id="wordInput" class="text-input" placeholder="Ví dụ: Ngủ nhiều, Lười, Tự lập, Ngoan, Nấu cơm, Bấm điện thoại...">
+          <button class="btn" id="btnSendWord" onclick="studentSendWord()">Gửi Lên Màn Chiếu (+20đ)</button>
+        </div>
+        <p id="wordNotice" style="font-size: 0.8rem; color: #38bdf8; margin-top: 6px; display: none;">✓ Đã gửi thành công và cộng điểm cho lớp của bạn!</p>
+
+        <div class="word-cloud-area" id="wordCloud">
+          <span style="color: #64748b; font-size: 0.95rem; font-style: italic;" id="cloudPlaceholder">
+            Chưa có từ khóa nào được gửi... Hãy nhập và bấm "Gửi Lên Màn Chiếu"!
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: QUẢN GIA GEN Z -->
+    <div class="tab-content" id="tab1">
+      <div class="locked-overlay-notice" id="lockNotice1" style="display: none;">
+        <span>🔒</span>
+        <span>Hoạt động Đấu Trường Quản Gia đang tạm khóa. Thầy/Cô sẽ mở khóa khi cả lớp cùng thảo luận!</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📊 MÔ PHỎNG: BÀI TOÁN THU NHẬP & BIẾN CỐ THÁNG BÃO GIÁ</span>
+          <span class="badge">Tương Tác Cân Đối Ngân Sách</span>
+        </div>
+        <p style="color: var(--text-muted);">Gia đình 4 người, thu nhập 25.000.000đ/tháng. Hãy thử tắt/bật các quyết định tài chính để đưa số dư về mức an toàn:</p>
+
+        <div class="budget-grid" style="margin-top: 18px;">
+          <!-- Cột hiển thị số liệu -->
+          <div class="budget-card">
+            <h3 style="margin-bottom: 14px; color: #cbd5e1;">BẢNG CÂN ĐỐI TÀI CHÍNH</h3>
+            <div class="stat-box">
+              <span>Thu nhập gia đình:</span>
+              <span class="stat-val val-success" id="incomeText">25.000.000 đ</span>
+            </div>
+            <div class="stat-box">
+              <span>Chi phí sinh hoạt tối thiểu:</span>
+              <span class="stat-val" id="livingText">18.000.000 đ</span>
+            </div>
+            <div class="stat-box">
+              <span>Khoản chi phát sinh:</span>
+              <span class="stat-val val-warning" id="extraExpenseText">7.500.000 đ</span>
+            </div>
+            <div class="stat-box">
+              <span>Khoản tiết kiệm / Tăng thu:</span>
+              <span class="stat-val val-success" id="savingsText">0 đ</span>
+            </div>
+            <div class="stat-box" style="border: 2px solid var(--card-border);">
+              <span>Số dư cuối tháng:</span>
+              <span class="stat-val val-danger" id="balanceText">-500.000 đ (ÂM QUỸ!)</span>
+            </div>
+            
+            <button class="btn" id="btnSubmitBudget" style="width: 100%; margin-top: 8px;" onclick="submitBudgetSolution()">
+              🚀 Nộp Phương Án Cân Đối (+50đ Cho Lớp)
+            </button>
+            <p id="budgetNotice" style="font-size: 0.8rem; color: #34d399; margin-top: 6px; display: none; text-align: center;">✓ Đã nộp phương án thành công!</p>
+          </div>
+
+          <!-- Cột công tắc điều chỉnh & Mục Khác... -->
+          <div class="budget-card">
+            <h3 style="margin-bottom: 14px; color: #cbd5e1;">QUYẾT ĐỊNH CỦA GEN Z</h3>
+            
+            <div class="expense-item">
+              <div>
+                <strong>Chi phí sinh hoạt</strong>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Khoản chi: 4.000.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkFixBike" checked onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item">
+              <div>
+                <strong>Học phí khóa ôn thi tốt nghiệp</strong>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Khoản chi: 3.000.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkTuition" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item">
+              <div>
+                <strong>Dự tiệc sinh nhật bạn</strong>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Khoản chi: 500.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkParty" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item" style="border: 1px dashed var(--success);">
+              <div>
+                <strong>Cắt giảm trà sữa, cà phê, ăn vặt cá nhân</strong>
+                <p style="font-size: 0.8rem; color: #34d399;">Tiết kiệm: 600.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkSnacks" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item" style="border: 1px dashed var(--success);">
+              <div>
+                <strong>Tự ôn online</strong>
+                <p style="font-size: 0.8rem; color: #34d399;">Tiết kiệm: 1.000.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkOnlineStudy" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item" style="border: 1px dashed var(--success);">
+              <div>
+                <strong>Làm thêm online / Thanh lý sách, truyện cũ/...</strong>
+                <p style="font-size: 0.8rem; color: #34d399;">Tăng thêm thu nhập: 800.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkPartTime" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <div class="expense-item" style="border: 1px dashed var(--accent);">
+              <div>
+                <strong>Cả nhà thắt lưng buộc bụng (Tiết kiệm điện nước, tiền chợ)</strong>
+                <p style="font-size: 0.8rem; color: var(--accent);">Tiết kiệm chi phí: 3.000.000 đ</p>
+              </div>
+              <input type="checkbox" id="chkCutLiving" onchange="calcBudget()" style="transform: scale(1.4);">
+            </div>
+
+            <!-- MỤC KHÁC... -->
+            <div class="custom-expense-box">
+              <strong style="color: #38bdf8; font-size: 0.9rem;">➕ Mục khác... (Đề xuất ý tưởng riêng của bạn):</strong>
+              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <input type="text" id="customName" class="text-input" style="flex: 2; min-width: 150px;" placeholder="Tên việc (ví dụ: Nấu ăn tại nhà...)">
+                <input type="number" id="customAmount" class="text-input" style="flex: 1; min-width: 100px;" placeholder="Số tiền (đ)">
+                <select id="customType" class="class-select" style="background: #1e293b; border: 1px solid var(--card-border);">
+                  <option value="save">Tiết kiệm (+)</option>
+                  <option value="spend">Khoản chi (-)</option>
+                </select>
+                <button class="btn" style="padding: 10px 14px;" onclick="addCustomExpense()">Thêm</button>
+              </div>
+              <div id="customList" style="margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- BẢNG ĐIỂM TỰ ĐỘNG 4 LỚP -->
+        <h4 style="margin-top: 24px; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center;">
+          <span>🏆 BẢNG ĐIỂM THI ĐUA KHỐI 12</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">* Điểm cộng tự động</span>
+        </h4>
+        <div class="zone-scores">
+          <!-- Lớp 12/12 -->
+          <div class="zone-box class-12-12">
+            <div class="score-title" style="color: #ef4444;">LỚP 12/12</div>
+            <div class="score-val" id="score_12_12">0</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">điểm tích lũy</div>
+            <div class="score-controls teacher-only">
+              <button class="score-btn add" onclick="teacherAdjustScore('12/12', 20)">+20</button>
+              <button class="score-btn add" onclick="teacherAdjustScore('12/12', 50)">+50</button>
+              <button class="score-btn sub" onclick="teacherAdjustScore('12/12', -10)">-10</button>
+            </div>
+          </div>
+
+          <!-- Lớp 12/13 -->
+          <div class="zone-box class-12-13">
+            <div class="score-title" style="color: #10b981;">LỚP 12/13</div>
+            <div class="score-val" id="score_12_13">0</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">điểm tích lũy</div>
+            <div class="score-controls teacher-only">
+              <button class="score-btn add" onclick="teacherAdjustScore('12/13', 20)">+20</button>
+              <button class="score-btn add" onclick="teacherAdjustScore('12/13', 50)">+50</button>
+              <button class="score-btn sub" onclick="teacherAdjustScore('12/13', -10)">-10</button>
+            </div>
+          </div>
+
+          <!-- Lớp 12/14 -->
+          <div class="zone-box class-12-14">
+            <div class="score-title" style="color: #f59e0b;">LỚP 12/14</div>
+            <div class="score-val" id="score_12_14">0</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">điểm tích lũy</div>
+            <div class="score-controls teacher-only">
+              <button class="score-btn add" onclick="teacherAdjustScore('12/14', 20)">+20</button>
+              <button class="score-btn add" onclick="teacherAdjustScore('12/14', 50)">+50</button>
+              <button class="score-btn sub" onclick="teacherAdjustScore('12/14', -10)">-10</button>
+            </div>
+          </div>
+
+          <!-- Lớp 12/15 -->
+          <div class="zone-box class-12-15">
+            <div class="score-title" style="color: #38bdf8;">LỚP 12/15</div>
+            <div class="score-val" id="score_12_15">0</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">điểm tích lũy</div>
+            <div class="score-controls teacher-only">
+              <button class="score-btn add" onclick="teacherAdjustScore('12/15', 20)">+20</button>
+              <button class="score-btn add" onclick="teacherAdjustScore('12/15', 50)">+50</button>
+              <button class="score-btn sub" onclick="teacherAdjustScore('12/15', -10)">-10</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: KỊCH TƯƠNG TÁC -->
+    <div class="tab-content" id="tab2">
+      <div class="locked-overlay-notice" id="lockNotice2" style="display: none;">
+        <span>🔒</span>
+        <span>Phần Kịch Tương Tác đang tạm khóa. Thầy/Cô sẽ mở khi vở kịch trên sân khấu bắt đầu!</span>
+      </div>
+
+      <div class="card drama-banner">
+        <div class="card-title">
+          <span>🎭 SÂN KHẤU TƯƠNG TÁC: BIẾN CỐ NHÀ HIỀN</span>
+          <span class="badge" style="background: rgba(239, 68, 68, 0.3); color: #fca5a5; border-color: #ef4444;">Tình Huống Khẩn Cấp</span>
+        </div>
+        <p style="line-height: 1.6; margin-top: 8px;">
+          Ông nội Hiền nhập viện cấp cứu cần <strong>50 triệu viện phí</strong>. Bố muốn rút sổ tiết kiệm 100 triệu (mất trắng lãi suất cả năm gần 10 triệu đồng). Mẹ tiếc tiền lãi nên đòi đi vay nóng lãi cao bên ngoài. Hai người đang to tiếng gay gắt...
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 BẠN LÀ HIỀN: CHỌN HƯỚNG GIẢI QUYẾT</span>
+          <span class="badge" id="dramaTotalBadge">0 lượt chọn</span>
+        </div>
+        <div class="poll-grid">
+          <div class="poll-opt" onclick="studentVoteDrama(0)" id="dopt0">
+            <div class="opt-title">Nhánh A: Lặng lẽ về phòng đóng cửa <span id="dvtag0"></span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Nghĩ đây là việc của người lớn, mình can thiệp sẽ bị mắng.</p>
+            <div class="poll-stat" style="margin-top: 10px;"><span>Bình chọn</span><span id="dv0">0 phiếu (0%)</span></div>
+          </div>
+          <div class="poll-opt" onclick="studentVoteDrama(1)" id="dopt1">
+            <div class="opt-title">Nhánh B: Chạy vào khóc lóc can ngăn <span id="dvtag1"></span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Bảo bố mẹ đừng cãi nhau vì làm ảnh hưởng tâm lý ôn thi của mình.</p>
+            <div class="poll-stat" style="margin-top: 10px;"><span>Bình chọn</span><span id="dv1">0 phiếu (0%)</span></div>
+          </div>
+          <div class="poll-opt" onclick="studentVoteDrama(2)" id="dopt2">
+            <div class="opt-title">Nhánh C: Bước vào họp gia đình & Hiến kế <span id="dvtag2"></span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Đề xuất giải pháp tài chính thông minh và nhận việc chăm sóc ông.</p>
+            <div class="poll-stat" style="margin-top: 10px;"><span style="color: var(--primary-light);">Khuyên chọn</span><span id="dv2">0 phiếu (0%)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💬 LỜI NÓI HẠ NHIỆT: BẠN SẼ NÓI GÌ VỚI BỐ MẸ?</span>
+          <span class="badge">Live Chat Stream</span>
+        </div>
+        <p style="color: var(--text-muted); margin-bottom: 12px;">Gõ 1 câu thoại Hiền nên nói ngay lúc này để cả nhà cùng ngồi lại:</p>
+        <div class="input-row">
+          <input type="text" id="chatInput" class="text-input" placeholder="Ví dụ: Bố mẹ ơi, con xin phép được nói một lời vì con cũng là thành viên gia đình mình...">
+          <button class="btn" id="btnSendChat" onclick="studentSendChat()">Gửi Lên Màn Chiếu (+30đ)</button>
+        </div>
+
+        <div class="live-stream-box" id="chatStream" style="margin-top: 16px;">
+          <!-- Các câu thoại sẽ xuất hiện đồng bộ ở đây -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: BỨC TƯỜNG PADLET -->
+    <div class="tab-content" id="tab3">
+      <div class="locked-overlay-notice" id="lockNotice3" style="display: none;">
+        <span>🔒</span>
+        <span>Bức Tường Số đang tạm khóa. Thầy/Cô sẽ mở khi đến phần lắng đọng cảm xúc!</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💌 BỨC TƯỜNG SỐ: LỜI CHƯA NÓI TUỔI 18</span>
+          <span class="badge">Cam Kết Hành Động</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          "Tối nay khi trở về nhà, hành động đầu tiên bạn sẽ CHỦ ĐỘNG làm cho gia đình mà không cần đợi ai nhắc nhở là gì?"
+        </p>
+
+        <div class="input-row" style="margin-top: 16px;">
+          <input type="text" id="padletAuthor" class="text-input" style="max-width: 220px;" placeholder="Tên của bạn (hoặc Ẩn danh)">
+          <input type="text" id="padletContent" class="text-input" placeholder="Viết hành động hoặc lời hứa của bạn...">
+          <button class="btn" id="btnSendPadlet" onclick="studentSendPadlet()">Dán Lên Tường (+40đ)</button>
+        </div>
+
+        <div class="padlet-wall" id="padletWall">
+          <!-- Các note sẽ xuất hiện đồng bộ ở đây -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ĐÁNH GIÁ & CẨM NANG -->
+    <div class="tab-content" id="tab4">
+      <div class="locked-overlay-notice" id="lockNotice4" style="display: none;">
+        <span>🔒</span>
+        <span>Phần tự đánh giá đang tạm khóa. Thầy/Cô sẽ mở vào cuối tiết dạy!</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📋 BẢNG KIỂM TỰ ĐÁNH GIÁ (5 TIÊU CHÍ CHUẨN SGK TRANG 95)</span>
+          <span class="badge" id="evalScoreBadge">Đã chọn: 0/5 tiêu chí (CHƯA ĐẠT)</span>
+        </div>
+        <p style="color: var(--text-muted);">Hãy tự đánh giá bản thân bằng cách tích chọn vào những tiêu chí bạn tự tin đã hiểu và sẽ thực hiện:</p>
+
+        <div class="check-list">
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="custom-check"></div>
+            <div><strong>1. Chủ động giải quyết vấn đề:</strong> Em biết chủ động cùng gia đình tìm giải pháp khi nảy sinh biến cố khó khăn.</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="custom-check"></div>
+            <div><strong>2. Chăm sóc chu đáo:</strong> Em biết quan tâm, chăm sóc người thân (ông bà, cha mẹ) lúc ốm đau, hoạn nạn.</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="custom-check"></div>
+            <div><strong>3. Tổ chức cuộc sống gia đình:</strong> Em tự giác làm việc nhà, giữ gìn nếp sống ngăn nắp, lành mạnh.</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="custom-check"></div>
+            <div><strong>4. Thấu hiểu tài chính:</strong> Em biết cân nhắc chi tiêu, phân biệt 'cần' và 'muốn' để không làm nặng gánh gia đình.</div>
+          </div>
+          <div class="check-item" onclick="toggleCheck(this)">
+            <div class="custom-check"></div>
+            <div><strong>5. Trách nhiệm người con GEN Z:</strong> Em có thái độ biết ơn, yêu thương và đồng hành cùng bố mẹ trong cuộc sống.</div>
+          </div>
+        </div>
+
+        <div id="evalResultBox" style="background: rgba(148, 163, 184, 0.15); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; text-align: center;">
+          <h3 style="color: #cbd5e1;">XẾP LOẠI: CHƯA ĐÁNH GIÁ</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 6px;">Hãy tự tích chọn các tiêu chí trên để xem kết quả đánh giá của bạn (Đạt từ 4 tiêu chí trở lên là ĐẠT).</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    Hệ thống hỗ trợ giảng dạy tích hợp công nghệ số – The Asian International School
+  </footer>
+
+  <!-- SCRIPT ĐỒNG BỘ THỜI GIAN THỰC & ĐIỀU PHỐI KHÓA/MỞ HOẠT ĐỘNG -->
+  <script>
+    // --- 1. CẤU HÌNH PHÒNG & DANH TÍNH ---
+    const ROOM_KEY = "HDTN12_LIVE_ROOM_2026";
+    const TOPIC_STATE = `edu/hdtn12/${ROOM_KEY}/state`;
+    const TOPIC_ACTION = `edu/hdtn12/${ROOM_KEY}/action`;
+
+    let myRole = 'student';
+    let myStudentId = localStorage.getItem('hdtn_sid');
+    if (!myStudentId) {
+      myStudentId = 'hs_' + Math.random().toString(36).substr(2, 7);
+      localStorage.setItem('hdtn_sid', myStudentId);
+    }
+
+    let myClass = localStorage.getItem('hdtn_class') || '12/12';
+    let currentActiveTab = 0;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('role') === 'teacher') {
+      myRole = 'teacher';
+    }
+
+    // Dữ liệu trung tâm (bao gồm cả trạng thái Khóa/Mở từng hoạt động)
+    let appData = {
+      poll1: { 0: 0, 1: 0, 2: 0, 3: 0, total: 0, voters: {} },
+      words: {},
+      drama: { 0: 0, 1: 0, 2: 0, total: 0, voters: {} },
+      chats: [],
+      padlet: [],
+      scores: {
+        '12/12': 0,
+        '12/13': 0,
+        '12/14': 0,
+        '12/15': 0
+      },
+      // TRẠNG THÁI KHÓA/MỞ TỪNG HOẠT ĐỘNG (false = Mở, true = Khóa)
+      locked: {
+        0: false, // HĐ 1
+        1: false, // HĐ 2
+        2: false, // HĐ 3
+        3: false, // HĐ 4
+        4: false  // HĐ 5
+      }
+    };
+
+    // --- 2. KẾT NỐI WEBSOCKET MQTT BROKER ---
+    let mqttClient = null;
+    const BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    let currentBrokerIdx = 0;
+
+    function initMqtt() {
+      const netText = document.getElementById('netStatusText');
+      const netPill = document.getElementById('netStatus');
+      netText.innerText = "Đang kết nối...";
+
+      try {
+        mqttClient = mqtt.connect(BROKERS[currentBrokerIdx], {
+          clientId: `${myRole}_${myStudentId}_${Math.floor(Math.random() * 1000)}`,
+          clean: true,
+          connectTimeout: 5000,
+          reconnectPeriod: 2500
+        });
+
+        mqttClient.on('connect', () => {
+          netText.innerText = "🟢 Đồng bộ Trực tiếp";
+          netPill.className = "status-pill";
+          mqttClient.subscribe([TOPIC_STATE, TOPIC_ACTION], (err) => {
+            if (!err) {
+              if (myRole === 'student') {
+                sendAction({ type: 'REQ_STATE' });
+              } else {
+                broadcastState();
+              }
+            }
+          });
+        });
+
+        mqttClient.on('message', (topic, message) => {
+          try {
+            const data = JSON.parse(message.toString());
+            handleIncomingMessage(topic, data);
+          } catch (e) {
+            console.error("Lỗi tin nhắn:", e);
+          }
+        });
+
+        mqttClient.on('offline', () => {
+          netText.innerText = "Mất mạng - Đang kết nối lại";
+          netPill.className = "status-pill offline";
+        });
+
+        mqttClient.on('error', (err) => {
+          console.warn("MQTT Error:", err);
+          currentBrokerIdx = (currentBrokerIdx + 1) % BROKERS.length;
+        });
+
+      } catch (err) {
+        console.error("Lỗi kết nối MQTT:", err);
+        netText.innerText = "Ngoại tuyến";
+        netPill.className = "status-pill offline";
+      }
+    }
+
+    // --- 3. ĐIỀU PHỐI VÀ XỬ LÝ ĐỒNG BỘ ---
+    function sendAction(actionObj) {
+      if (!mqttClient || !mqttClient.connected) return;
+      actionObj.studentId = myStudentId;
+      actionObj.classId = myClass;
+      mqttClient.publish(TOPIC_ACTION, JSON.stringify(actionObj));
+    }
+
+    function broadcastState() {
+      if (myRole !== 'teacher' || !mqttClient || !mqttClient.connected) return;
+      mqttClient.publish(TOPIC_STATE, JSON.stringify(appData), { retain: true });
+    }
+
+    function addClassScore(cls, pts) {
+      if (appData.scores[cls] !== undefined) {
+        appData.scores[cls] = Math.max(0, appData.scores[cls] + pts);
+      }
+    }
+
+    function handleIncomingMessage(topic, data) {
+      if (topic === TOPIC_STATE) {
+        appData = data;
+        renderAllUI();
+      } else if (topic === TOPIC_ACTION) {
+        // Cả học sinh và giáo viên lắng nghe lệnh điều khiển từ xa
+        if (data.type === 'SYNC_TAB_TO_ALL') {
+          // Giáo viên ép chuyển sang tab chỉ định
+          switchTab(data.targetTab);
+          return;
+        }
+
+        if (myRole === 'teacher') {
+          let changed = false;
+          const cls = data.classId || '12/12';
+
+          if (data.type === 'VOTE_POLL_1') {
+            if (appData.locked[0]) return; // Đang khóa thì không nhận
+            const opt = data.option;
+            const sid = data.studentId;
+            const prev = appData.poll1.voters[sid];
+
+            if (prev === undefined) {
+              appData.poll1[opt]++;
+              appData.poll1.total++;
+              appData.poll1.voters[sid] = opt;
+              addClassScore(cls, 10);
+              changed = true;
+            } else if (prev !== opt) {
+              appData.poll1[prev] = Math.max(0, appData.poll1[prev] - 1);
+              appData.poll1[opt]++;
+              appData.poll1.voters[sid] = opt;
+              changed = true;
+            }
+          } 
+          else if (data.type === 'ADD_WORD') {
+            if (appData.locked[0]) return;
+            const w = data.word.trim();
+            if (w) {
+              appData.words[w] = (appData.words[w] || 0) + 1;
+              addClassScore(cls, 20);
+              changed = true;
+            }
+          }
+          else if (data.type === 'SUBMIT_BUDGET') {
+            if (appData.locked[1]) return;
+            addClassScore(cls, 50);
+            changed = true;
+          }
+          else if (data.type === 'VOTE_DRAMA') {
+            if (appData.locked[2]) return;
+            const opt = data.option;
+            const sid = data.studentId;
+            const prev = appData.drama.voters[sid];
+
+            if (prev === undefined) {
+              appData.drama[opt]++;
+              appData.drama.total++;
+              appData.drama.voters[sid] = opt;
+              addClassScore(cls, 15);
+              changed = true;
+            } else if (prev !== opt) {
+              appData.drama[prev] = Math.max(0, appData.drama[prev] - 1);
+              appData.drama[opt]++;
+              appData.drama.voters[sid] = opt;
+              changed = true;
+            }
+          }
+          else if (data.type === 'DRAMA_CHAT') {
+            if (appData.locked[2]) return;
+            appData.chats.unshift({
+              author: `${data.author} (${cls})`,
+              text: data.text
+            });
+            addClassScore(cls, 30);
+            if (appData.chats.length > 30) appData.chats.pop();
+            changed = true;
+          }
+          else if (data.type === 'PADLET_NOTE') {
+            if (appData.locked[3]) return;
+            appData.padlet.unshift({
+              author: `${data.author} (${cls})`,
+              content: data.content,
+              color: data.color
+            });
+            addClassScore(cls, 40);
+            changed = true;
+          }
+          else if (data.type === 'TEACHER_ADJUST_SCORE') {
+            addClassScore(data.targetClass, data.points);
+            changed = true;
+          }
+          else if (data.type === 'REQ_STATE') {
+            broadcastState();
+          }
+
+          if (changed) {
+            renderAllUI();
+            broadcastState();
+          }
+        }
+      }
+    }
+
+    // --- 4. RENDER GIAO DIỆN HIỂN THỊ & TRẠNG THÁI KHÓA ---
+    function renderAllUI() {
+      // 1. Render Bảng điểm 4 lớp
+      const sc = appData.scores || { '12/12': 0, '12/13': 0, '12/14': 0, '12/15': 0 };
+      document.getElementById('score_12_12').innerText = sc['12/12'] || 0;
+      document.getElementById('score_12_13').innerText = sc['12/13'] || 0;
+      document.getElementById('score_12_14').innerText = sc['12/14'] || 0;
+      document.getElementById('score_12_15').innerText = sc['12/15'] || 0;
+
+      // 2. Render trạng thái Khóa/Mở cho 5 hoạt động
+      const lk = appData.locked || { 0: false, 1: false, 2: false, 3: false, 4: false };
+      for (let i = 0; i < 5; i++) {
+        const isLocked = !!lk[i];
+
+        // Biểu tượng trên Tab menu
+        const tIcon = document.getElementById(`tIcon${i}`);
+        if (tIcon) {
+          tIcon.innerText = isLocked ? "🔒" : "";
+        }
+
+        // Bảng thông báo khóa cho học sinh
+        const noticeEl = document.getElementById(`lockNotice${i}`);
+        if (noticeEl) {
+          noticeEl.style.display = (isLocked && myRole === 'student') ? 'flex' : 'none';
+        }
+
+        // Cập nhật nút khóa trên thanh điều khiển của GV
+        const btnLock = document.getElementById(`btnLock${i}`);
+        if (btnLock) {
+          btnLock.className = `btn-lock ${isLocked ? 'is-locked' : 'is-unlocked'}`;
+          btnLock.innerHTML = `HĐ${i + 1} <span>${isLocked ? '🔒 Đang Khóa' : '🔓 Đang Mở'}</span>`;
+        }
+      }
+
+      // Vô hiệu hóa nút tương tác nếu bị khóa (đối với học sinh)
+      const lockPoll = !!lk[0] && myRole === 'student';
+      for (let i = 0; i < 4; i++) {
+        const pEl = document.getElementById(`popt${i}`);
+        if (pEl) pEl.classList.toggle('disabled-btn', lockPoll);
+      }
+      const btnSendWord = document.getElementById('btnSendWord');
+      if (btnSendWord) btnSendWord.disabled = lockPoll;
+
+      const lockBudget = !!lk[1] && myRole === 'student';
+      const btnSubmitBudget = document.getElementById('btnSubmitBudget');
+      if (btnSubmitBudget) btnSubmitBudget.disabled = lockBudget;
+
+      const lockDrama = !!lk[2] && myRole === 'student';
+      for (let i = 0; i < 3; i++) {
+        const dEl = document.getElementById(`dopt${i}`);
+        if (dEl) dEl.classList.toggle('disabled-btn', lockDrama);
+      }
+      const btnSendChat = document.getElementById('btnSendChat');
+      if (btnSendChat) btnSendChat.disabled = lockDrama;
+
+      const lockPadlet = !!lk[3] && myRole === 'student';
+      const btnSendPadlet = document.getElementById('btnSendPadlet');
+      if (btnSendPadlet) btnSendPadlet.disabled = lockPadlet;
+
+      // 3. Render Poll 1
+      const total = appData.poll1.total || 0;
+      document.getElementById('poll1TotalBadge').innerText = `Tổng số: ${total} phiếu bầu`;
+
+      for (let i = 0; i < 4; i++) {
+        const count = appData.poll1[i] || 0;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        document.getElementById(`pbar${i}`).style.width = pct + '%';
+        document.getElementById(`pval${i}`).innerText = `${count} phiếu (${pct}%)`;
+      }
+
+      const myPoll1Vote = appData.poll1.voters ? appData.poll1.voters[myStudentId] : undefined;
+      for (let i = 0; i < 4; i++) {
+        const optEl = document.getElementById(`popt${i}`);
+        const tagEl = document.getElementById(`vtag${i}`);
+        if (myPoll1Vote === i) {
+          optEl.classList.add('selected');
+          tagEl.innerHTML = `<span class="voted-tag">✓ Phiếu của bạn</span>`;
+        } else {
+          optEl.classList.remove('selected');
+          tagEl.innerHTML = '';
+        }
+      }
+
+      // 4. Render Word Cloud
+      const wordContainer = document.getElementById('wordCloud');
+      const wordKeys = Object.keys(appData.words || {});
+      const totalWords = wordKeys.reduce((acc, k) => acc + appData.words[k], 0);
+      document.getElementById('wordTotalBadge').innerText = `Đã nhận: ${totalWords} ý kiến`;
+
+      if (wordKeys.length === 0) {
+        wordContainer.innerHTML = `
+          <span style="color: #64748b; font-size: 0.95rem; font-style: italic;" id="cloudPlaceholder">
+            Chưa có từ khóa nào được gửi... Hãy nhập và bấm "Gửi Lên Màn Chiếu"!
+          </span>`;
+      } else {
+        const colors = ['#38bdf8', '#34d399', '#fbbf24', '#f87171', '#06b6d4', '#f472b6', '#a3e635', '#fb923c'];
+        wordContainer.innerHTML = '';
+        wordKeys.forEach((word, idx) => {
+          const count = appData.words[word];
+          const span = document.createElement('span');
+          span.className = 'cloud-word';
+          const size = Math.min(2.8, 1.1 + count * 0.35);
+          span.style.fontSize = `${size}rem`;
+          span.style.color = colors[idx % colors.length];
+          span.style.fontWeight = count > 1 ? '800' : '600';
+          span.innerHTML = `${word} <span class="cloud-count">${count}</span>`;
+          wordContainer.appendChild(span);
+        });
+      }
+
+      // 5. Render Drama
+      const dramaTotal = appData.drama.total || 0;
+      document.getElementById('dramaTotalBadge').innerText = `${dramaTotal} lượt chọn`;
+      for (let i = 0; i < 3; i++) {
+        const c = appData.drama[i] || 0;
+        const p = dramaTotal > 0 ? Math.round((c / dramaTotal) * 100) : 0;
+        document.getElementById(`dv${i}`).innerText = `${c} phiếu (${p}%)`;
+      }
+      const myDramaVote = appData.drama.voters ? appData.drama.voters[myStudentId] : undefined;
+      for (let i = 0; i < 3; i++) {
+        const dEl = document.getElementById(`dopt${i}`);
+        const dtag = document.getElementById(`dvtag${i}`);
+        if (myDramaVote === i) {
+          dEl.classList.add('selected');
+          dtag.innerHTML = `<span class="voted-tag">✓ Đã chọn</span>`;
+        } else {
+          dEl.classList.remove('selected');
+          dtag.innerHTML = '';
+        }
+      }
+
+      // 6. Render Drama Chat
+      const chatStream = document.getElementById('chatStream');
+      chatStream.innerHTML = '';
+      (appData.chats || []).forEach(c => {
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        bubble.innerHTML = `
+          <div class="chat-user">${c.author}:</div>
+          <div>"${c.text}"</div>
+        `;
+        chatStream.appendChild(bubble);
+      });
+
+      // 7. Render Padlet Wall
+      const wall = document.getElementById('padletWall');
+      wall.innerHTML = '';
+      (appData.padlet || []).forEach(n => {
+        const note = document.createElement('div');
+        note.className = `padlet-note ${n.color}`;
+        note.innerHTML = `
+          <p>"${n.content}"</p>
+          <div class="note-author">— ${n.author}</div>
+        `;
+        wall.appendChild(note);
+      });
+    }
+
+    // --- 5. HÀNH ĐỘNG CỦA HỌC SINH ---
+    function onUserClassChange() {
+      const sel = document.getElementById('userClassSelect');
+      myClass = sel.value;
+      localStorage.setItem('hdtn_class', myClass);
+    }
+
+    function studentVote(optIndex) {
+      if (appData.locked && appData.locked[0]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      sendAction({ type: 'VOTE_POLL_1', option: optIndex });
+    }
+
+    function studentSendWord() {
+      if (appData.locked && appData.locked[0]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      const input = document.getElementById('wordInput');
+      const word = input.value.trim();
+      if (!word) return;
+      if (word.length > 25) {
+        alert("Từ khóa quá dài, vui lòng nhập dưới 25 ký tự!");
+        return;
+      }
+      sendAction({ type: 'ADD_WORD', word: word });
+      input.value = '';
+      const notice = document.getElementById('wordNotice');
+      notice.style.display = 'block';
+      setTimeout(() => { notice.style.display = 'none'; }, 2500);
+    }
+
+    function studentVoteDrama(optIndex) {
+      if (appData.locked && appData.locked[2]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      sendAction({ type: 'VOTE_DRAMA', option: optIndex });
+    }
+
+    function studentSendChat() {
+      if (appData.locked && appData.locked[2]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      sendAction({
+        type: 'DRAMA_CHAT',
+        author: 'Đại diện',
+        text: text
+      });
+      input.value = '';
+    }
+
+    const noteColors = ['note-yellow', 'note-pink', 'note-mint', 'note-blue'];
+    function studentSendPadlet() {
+      if (appData.locked && appData.locked[3]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      const aInput = document.getElementById('padletAuthor');
+      const cInput = document.getElementById('padletContent');
+      const content = cInput.value.trim();
+      if (!content) return;
+      const author = aInput.value.trim() || 'Học sinh ẩn danh';
+      const color = noteColors[Math.floor(Math.random() * noteColors.length)];
+
+      sendAction({
+        type: 'PADLET_NOTE',
+        author: author,
+        content: content,
+        color: color
+      });
+      cInput.value = '';
+    }
+
+    function submitBudgetSolution() {
+      if (appData.locked && appData.locked[1]) {
+        alert("Thầy/Cô đang tạm khóa hoạt động này!");
+        return;
+      }
+      sendAction({ type: 'SUBMIT_BUDGET' });
+      const bNoti = document.getElementById('budgetNotice');
+      bNoti.style.display = 'block';
+      setTimeout(() => { bNoti.style.display = 'none'; }, 3000);
+    }
+
+    // --- 6. HÀNH ĐỘNG ĐIỀU PHỐI CỦA GIÁO VIÊN ---
+    function teacherToggleLock(tabIndex) {
+      if (myRole !== 'teacher') return;
+      appData.locked[tabIndex] = !appData.locked[tabIndex];
+      renderAllUI();
+      broadcastState();
+    }
+
+    function teacherSetAllLocks(lockStatus) {
+      if (myRole !== 'teacher') return;
+      for (let i = 0; i < 5; i++) {
+        appData.locked[i] = lockStatus;
+      }
+      renderAllUI();
+      broadcastState();
+    }
+
+    function teacherSyncCurrentTabToStudents() {
+      if (myRole !== 'teacher') return;
+      sendAction({
+        type: 'SYNC_TAB_TO_ALL',
+        targetTab: currentActiveTab
+      });
+      alert(`Đã gửi lệnh chuyển tất cả máy tính bảng sang Hoạt động ${currentActiveTab + 1}!`);
+    }
+
+    function teacherAdjustScore(cls, pts) {
+      if (myRole === 'teacher') {
+        sendAction({
+          type: 'TEACHER_ADJUST_SCORE',
+          targetClass: cls,
+          points: pts
+        });
+      }
+    }
+
+    function resetAllData() {
+      if (confirm("Thầy/Cô có chắc chắn muốn XÓA TOÀN BỘ ĐIỂM SỐ & PHIẾU BẦU về 0 để đón học sinh mới?")) {
+        appData = {
+          poll1: { 0: 0, 1: 0, 2: 0, 3: 0, total: 0, voters: {} },
+          words: {},
+          drama: { 0: 0, 1: 0, 2: 0, total: 0, voters: {} },
+          chats: [],
+          padlet: [],
+          scores: { '12/12': 0, '12/13': 0, '12/14': 0, '12/15': 0 },
+          locked: { 0: false, 1: false, 2: false, 3: false, 4: false }
+        };
+        renderAllUI();
+        broadcastState();
+      }
+    }
+
+    function setRole(role) {
+      myRole = role;
+      const btnProj = document.getElementById('btnProjectorMode');
+      const btnTab = document.getElementById('btnTabletMode');
+      const btnReset = document.getElementById('btnTeacherReset');
+      const bannerText = document.getElementById('roleBannerText');
+      const teacherControls = document.querySelectorAll('.teacher-only');
+      const teacherBar = document.getElementById('teacherControlBar');
+
+      if (role === 'teacher') {
+        btnProj.classList.add('active');
+        btnTab.classList.remove('active');
+        btnReset.style.display = 'inline-block';
+        teacherBar.style.display = 'flex';
+        teacherControls.forEach(el => el.style.display = 'flex');
+        bannerText.innerHTML = `🖥️ <strong>Chế độ Máy chiếu:</strong>`;
+        document.body.style.fontSize = '16px';
+        broadcastState();
+      } else {
+        btnTab.classList.add('active');
+        btnProj.classList.remove('active');
+        btnReset.style.display = 'none';
+        teacherBar.style.display = 'none';
+        teacherControls.forEach(el => el.style.display = 'none');
+        bannerText.innerHTML = `📱 <strong>Giao diện Học sinh</strong>`;
+        document.body.style.fontSize = '15px';
+        sendAction({ type: 'REQ_STATE' });
+      }
+      renderAllUI();
+    }
+
+    // --- 7. TÍNH TOÁN BÀI TOÁN NGÂN SÁCH & MỤC KHÁC... ---
+    let customExpenses = [];
+
+    function addCustomExpense() {
+      const nameInput = document.getElementById('customName');
+      const amtInput = document.getElementById('customAmount');
+      const typeSelect = document.getElementById('customType');
+
+      const name = nameInput.value.trim();
+      const amount = parseInt(amtInput.value);
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        alert("Vui lòng nhập tên việc và số tiền hợp lệ!");
+        return;
+      }
+
+      customExpenses.push({
+        name: name,
+        amount: amount,
+        type: typeSelect.value
+      });
+
+      nameInput.value = '';
+      amtInput.value = '';
+      renderCustomList();
+      calcBudget();
+    }
+
+    function removeCustomExpense(index) {
+      customExpenses.splice(index, 1);
+      renderCustomList();
+      calcBudget();
+    }
+
+    function renderCustomList() {
+      const listEl = document.getElementById('customList');
+      if (customExpenses.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+      listEl.innerHTML = customExpenses.map((item, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding:4px 8px; background:rgba(255,255,255,0.06); border-radius:6px;">
+          <span>${item.name} (${item.type === 'save' ? '+Tiết kiệm' : '-Khoản chi'}): <strong>${item.amount.toLocaleString('vi-VN')} đ</strong></span>
+          <span style="color:#ef4444; cursor:pointer; font-weight:bold; margin-left:8px;" onclick="removeCustomExpense(${i})">✕</span>
+        </div>
+      `).join('');
+    }
+
+    function calcBudget() {
+      const fixBike = document.getElementById('chkFixBike').checked ? 4000000 : 0;
+      const tuition = document.getElementById('chkTuition').checked ? 3000000 : 0;
+      const party = document.getElementById('chkParty').checked ? 500000 : 0;
+      
+      const cutLiving = document.getElementById('chkCutLiving').checked ? 3000000 : 0;
+      const saveSnacks = document.getElementById('chkSnacks').checked ? 600000 : 0;
+      const saveOnlineStudy = document.getElementById('chkOnlineStudy').checked ? 1000000 : 0;
+      const incomePartTime = document.getElementById('chkPartTime').checked ? 800000 : 0;
+
+      let customSpend = 0;
+      let customSave = 0;
+      customExpenses.forEach(item => {
+        if (item.type === 'spend') customSpend += item.amount;
+        if (item.type === 'save') customSave += item.amount;
+      });
+
+      const totalExtraSpend = fixBike + tuition + party + customSpend;
+      const totalSavingsAndIncome = cutLiving + saveSnacks + saveOnlineStudy + incomePartTime + customSave;
+
+      const baseLiving = 18000000;
+      const baseIncome = 25000000;
+
+      const balance = (baseIncome + incomePartTime) - (baseLiving - cutLiving + totalExtraSpend - (saveSnacks + saveOnlineStudy + customSave));
+
+      document.getElementById('extraExpenseText').innerText = totalExtraSpend.toLocaleString('vi-VN') + ' đ';
+      document.getElementById('savingsText').innerText = '+' + totalSavingsAndIncome.toLocaleString('vi-VN') + ' đ';
+
+      const balEl = document.getElementById('balanceText');
+      if (balance < 0) {
+        balEl.innerText = balance.toLocaleString('vi-VN') + ' đ (ÂM QUỸ!)';
+        balEl.className = 'stat-val val-danger';
+      } else {
+        balEl.innerText = '+' + balance.toLocaleString('vi-VN') + ' đ (CÂN ĐỐI TỐT)';
+        balEl.className = 'stat-val val-success';
+      }
+    }
+
+    // --- 8. ĐÁNH GIÁ (MẶC ĐỊNH BỎ CHỌN TOÀN BỘ) ---
+    function toggleCheck(el) {
+      if (appData.locked && appData.locked[4] && myRole === 'student') {
+        alert("Thầy/Cô đang tạm khóa phần đánh giá!");
+        return;
+      }
+      el.classList.toggle('checked');
+      const totalChecked = document.querySelectorAll('.check-item.checked').length;
+      const badge = document.getElementById('evalScoreBadge');
+      const resultBox = document.getElementById('evalResultBox');
+
+      badge.innerText = `Đã chọn: ${totalChecked}/5 tiêu chí (${totalChecked >= 4 ? 'ĐẠT' : 'CHƯA ĐẠT'})`;
+      
+      if (totalChecked >= 4) {
+        resultBox.style.background = 'rgba(16, 185, 129, 0.2)';
+        resultBox.style.borderColor = 'var(--success)';
+        resultBox.innerHTML = `
+          <h3 style="color: var(--success);">XẾP LOẠI: ĐẠT TIÊU CHUẨN XUẤT SẮC!</h3>
+          <p style="color: #cbd5e1; font-size: 0.9rem; margin-top: 6px;">Chúc mừng bạn đã nắm vững và cam kết thực hiện đầy đủ trách nhiệm của mình!</p>
+        `;
+      } else if (totalChecked > 0) {
+        resultBox.style.background = 'rgba(245, 158, 11, 0.2)';
+        resultBox.style.borderColor = 'var(--warning)';
+        resultBox.innerHTML = `
+          <h3 style="color: var(--warning);">XẾP LOẠI: CẦN CỐ GẮNG THÊM (${totalChecked}/5)</h3>
+          <p style="color: #cbd5e1; font-size: 0.9rem; margin-top: 6px;">Cần đạt từ 4 tiêu chí trở lên để hoàn thành mục tiêu bài học.</p>
+        `;
+      } else {
+        resultBox.style.background = 'rgba(148, 163, 184, 0.15)';
+        resultBox.style.borderColor = 'var(--card-border)';
+        resultBox.innerHTML = `
+          <h3 style="color: #cbd5e1;">XẾP LOẠI: CHƯA ĐÁNH GIÁ</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 6px;">Hãy tự tích chọn các tiêu chí trên để xem kết quả đánh giá của bạn.</p>
+        `;
+      }
+    }
+
+    function switchTab(index) {
+      currentActiveTab = index;
+      const tabs = document.querySelectorAll('.tab-btn');
+      const contents = document.querySelectorAll('.tab-content');
+      tabs.forEach((tab, i) => tab.classList.toggle('active', i === index));
+      contents.forEach((content, i) => content.classList.toggle('active', i === index));
+    }
+
+    // Tự động khởi động khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedClass = localStorage.getItem('hdtn_class');
+      if (savedClass) {
+        document.getElementById('userClassSelect').value = savedClass;
+        myClass = savedClass;
+      }
+      setRole(myRole);
+      initMqtt();
+      renderAllUI();
+      calcBudget();
+    });
+  </script>
+</body>
+</html>
