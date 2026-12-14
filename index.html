@@ -86,6 +86,7 @@
   .stage { display: none; } .stage.active { display: block; }
   .lockbar { background: var(--warn-bg); border: 1px solid #ecd28c; color: var(--warn); padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-weight: 600; }
   .lockable.is-locked { opacity: .45; pointer-events: none; }
+  .stage.locked > :not(.lockbar):not(.always) { display: none !important; } /* học sinh không xem trước chặng đang khóa */
   .gonotice { background: #E4F0FA; border: 1px solid #b7d4ee; color: #03487f; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-weight: 600; }
 
   .flag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 3px 8px; border-radius: 8px; margin: 2px 4px 2px 0; }
@@ -194,7 +195,9 @@
 <!-- THANH ĐIỀU PHỐI CỦA GIÁO VIÊN -->
 <div class="tbar t-only">
   <div class="row">
-    <button class="tbtn hot" data-act="goAll">📢 Đưa cả hội trường sang chặng đang xem</button>
+    <button class="tbtn hot" data-act="goAll">📢 Mở chặng đang xem cho cả hội trường</button>
+    <button class="tbtn" data-act="lockAll">🔒 Khóa tất cả</button>
+    <span class="small" id="openInfo"></span>
     <button class="tbtn" data-act="showQr">📱 Mã QR cho học sinh</button>
     <button class="tbtn" data-act="republish">Phát lại dữ liệu</button>
     <button class="tbtn danger" data-act="reset">Đặt lại từ đầu</button>
@@ -244,7 +247,7 @@
     <!-- CHẶNG 0: KHỞI ĐỘNG -->
     <section class="stage" id="st0">
       <div class="lockbar s-only" data-lockbar="0">🔒 Chặng này đang tạm khóa. Thầy/cô sẽ mở khi cả hội trường bắt đầu.</div>
-      <div class="card">
+      <div class="card always">
         <p class="eyebrow">Bốc thăm công khai</p>
         <h2>Lớp nào nhận hồ sơ gia đình nào?</h2>
         <p class="muted small">Máy giáo viên bốc thăm ngẫu nhiên 4 hồ sơ cho 4 lớp. Kết quả hiện cùng lúc trên màn chiếu và trên máy tính bảng của mọi bạn.</p>
@@ -304,7 +307,6 @@
       <div class="card">
         <h2>Bà bị ngã</h2>
         <p>Sáng thứ Hai, bà trượt chân trong nhà tắm, gãy cổ tay phải và phải bó bột 4 tuần. Bà cần người hỗ trợ ăn uống, vệ sinh và uống thuốc đúng giờ. Bố mẹ đi làm từ 7h đến 18h. “Con lớp 12” còn 6 tuần nữa là thi thử.</p>
-        <p class="small muted" style="margin-top:6px">Lớp nào có hồ sơ không có ông bà: người bị nạn là mẹ.</p>
       </div>
       <div class="s-only lockable card" data-stage="2" id="careStudent"></div>
       <div class="t-only" id="careTeacher"></div>
@@ -585,12 +587,12 @@ if (!me.sid) { me.sid = 'hs_' + uid(); save('lch_me', me); }
 if (![1, 2, 3, 4].includes(me.ho) || ![1, 2, 3, 4].includes(me.to)) { delete me.ho; delete me.to; save('lch_me', me); }
 function myKey() { return key(me.ho, me.to); }
 
-const VERSION = 5;
+const VERSION = 6;
 function freshState() {
   const meters = {}; HO_IDS.forEach(i => meters[i] = { q: 0, g: 0, s: 0 });
   return {
     v: VERSION, ts: 0, writer: '',
-    locked: [false, false, false, false, false], // không còn khóa chặng: mọi chặng luôn mở
+    locked: [true, true, true, true, true], // mặc định khóa hết; giáo viên mở từng chặng
     go: { stage: 0, n: 0 },
     assign: {}, draw: { n: 0, ts: 0 },
     prices: { real: [null, null, null], revealed: false, guesses: {}, applied: false },
@@ -1021,7 +1023,6 @@ function buildCare() {
   if (!h) { box.innerHTML = '<p class="empty">Lớp em chưa có hồ sơ gia đình. Chờ thầy/cô bốc thăm trên màn chiếu nhé.</p>'; return; }
   const d = load(draftKey('care'), null) || { slots: [], chu: [] };
   box.innerHTML = `<h3>Nhiệm vụ của ${esc(clsLabel(me.ho))} · Tổ ${me.to}</h3>
-    ${!h.elder ? '<p><span class="flag warn">Hồ sơ lớp em không có ông bà: người bị nạn là mẹ.</span></p>' : ''}
     <p class="small muted">Lập lịch chăm sóc 1 ngày. “Con lớp 12” có mặt trong lịch nhưng không được bỏ học.</p>
     <div class="tblwrap"><table class="t"><tr><th style="width:80px">Buổi</th><th style="width:30%">Ai chăm sóc</th><th>Làm gì</th></tr>
     ${['Sáng', 'Trưa', 'Tối'].map((b, i) => `<tr><td><b>${b}</b></td><td><input type="text" maxlength="40" id="cAi${i}" value="${esc((d.slots[i] || {}).ai || '')}" aria-label="Ai chăm sóc buổi ${b}"></td><td><input type="text" maxlength="100" id="cViec${i}" value="${esc((d.slots[i] || {}).viec || '')}" aria-label="Làm gì buổi ${b}"></td></tr>`).join('')}
@@ -1094,6 +1095,7 @@ function renderTabs() {
 function renderLocks() {
   for (let i = 0; i < 5; i++) {
     const locked = !isTeacher && S.locked[i];
+    $('#st' + i).classList.toggle('locked', locked);
     $$(`[data-lockbar="${i}"]`).forEach(el => el.hidden = !locked);
     $$(`.lockable[data-stage="${i}"]`).forEach(el => {
       el.classList.toggle('is-locked', locked);
@@ -1212,7 +1214,7 @@ function renderS2() {
         const heavy = names.length === 3 && names.every(n => n === names[0]);
         return `<tr><td><b>Tổ ${to}</b></td>${f.slots.map(s => `<td class="small"><b>${esc(s.ai) || '–'}</b>: ${esc(s.viec) || '–'}</td>`).join('')}<td class="small">${f.chu.filter(Boolean).map(esc).join('<br>') || '–'}</td><td>${heavy ? '<span class="flag bad">Dồn việc</span>' : '<span class="flag ok">Có chia việc</span>'}</td></tr>`;
       }).join('');
-      return `<div class="card"><h3 style="margin-top:0">${esc(hoLabel(ho))}${P(ho) && !P(ho).elder ? ' <span class="small muted">· người bị nạn: mẹ</span>' : ''}</h3>
+      return `<div class="card"><h3 style="margin-top:0">${esc(hoLabel(ho))}</h3>
         <div class="tblwrap"><table class="t"><tr><th style="width:70px">Tổ</th><th>Sáng</th><th>Trưa</th><th>Tối</th><th>Việc chu đáo</th><th></th></tr>${rows}</table></div>
         <div class="row" style="margin-top:8px">${careBtns(ho)}</div></div>`;
     }).join('');
@@ -1263,6 +1265,8 @@ function renderS4() {
 }
 
 function renderTeacherBar() {
+  const open = STAGES.filter((_, i) => !S.locked[i]);
+  $('#openInfo').textContent = open.length ? `Học sinh đang làm được: ${open.join(', ')}` : 'Mọi chặng đang khóa với học sinh';
   $('#meterEditor').innerHTML = `<table class="mtab"><tr><th>Lớp</th>${METERS.map(m => `<th>${m[1]}</th>`).join('')}</tr>${HO_IDS.map(id => `<tr><td>${esc(hoLabel(id))}</td>${METERS.map(([k]) => `<td><button data-act="meter" data-ho="${id}" data-m="${k}" data-d="-1" aria-label="Bớt 1">−</button> <span class="mv">${S.meters[id][k]}</span> <button data-act="meter" data-ho="${id}" data-m="${k}" data-d="1" aria-label="Thêm 1">+</button></td>`).join('')}</tr>`).join('')}</table>`;
 }
 function renderForeign() {
@@ -1379,7 +1383,9 @@ const ACTIONS = {
 
   // ---- Chỉ giáo viên ----
   lock: b => commit(s => { const n = +b.dataset.n; s.locked[n] = !s.locked[n]; }),
-  goAll: () => commit(s => { s.locked[currentTab] = false; s.go = { stage: currentTab, n: (s.go.n || 0) + 1 }; toast(`Đã đưa cả hội trường sang chặng ${currentTab + 1}.`); }),
+  // Mở chặng đang xem và khóa mọi chặng khác: chặng vừa xong tự khóa lại
+  goAll: () => commit(s => { s.locked = s.locked.map((_, i) => i !== currentTab); s.go = { stage: currentTab, n: (s.go.n || 0) + 1 }; toast(`Đã mở chặng ${currentTab + 1} cho cả hội trường; các chặng khác đã khóa.`); }),
+  lockAll: () => commit(s => { s.locked = [true, true, true, true, true]; toast('Đã khóa tất cả các chặng.'); }),
   copyLink: () => { const l = joinLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Đã sao chép link.'), () => toast(l)); },
   republish: () => { publishState(); toast('Đã phát lại dữ liệu cho cả hội trường.'); },
   reset: () => { if (!confirm('Xóa toàn bộ bài làm, điểm và giấy nhớ của phòng này?')) return; S = freshState(); renderAll(); publishState(); toast('Đã đặt lại từ đầu.'); },
@@ -1446,7 +1452,7 @@ const ACTIONS = {
   hideNote: b => commit(s => { s.notes = s.notes.filter(x => x.id !== b.dataset.id); }),
   toggleFormula: () => commit(s => { s.forum.formula = !s.forum.formula; })
 };
-const TEACHER_ONLY = ['careAward', 'showQr', 'draw', 'doStorm', 'lock', 'goAll', 'copyLink', 'republish', 'reset', 'reveal', 'unreveal', 'awardPrice', 'storm', 'stormOff', 'pickTo', 'applySug', 'meter', 'star', 'hideLine', 'hideNote', 'toggleFormula'];
+const TEACHER_ONLY = ['lockAll', 'careAward', 'showQr', 'draw', 'doStorm', 'lock', 'goAll', 'copyLink', 'republish', 'reset', 'reveal', 'unreveal', 'awardPrice', 'storm', 'stormOff', 'pickTo', 'applySug', 'meter', 'star', 'hideLine', 'hideNote', 'toggleFormula'];
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
